@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbeitszeit-Rechner</title>
+<style>
+  :root{
+    --paper:#EDEFF2;
+    --card:#FFFFFF;
+    --ink:#1B2430;
+    --muted:#67707E;
+    --line:#D6DBE2;
+    --signal:#146B5C;
+    --signal-soft:#E3F0ED;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;
+    padding:24px 16px 48px;
+    display:flex;
+    justify-content:center;
+  }
+  .wrap{width:100%;max-width:520px}
+
+  header{margin-bottom:18px}
+  h1{font-size:19px;font-weight:700;margin:0}
+  header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:16px;
+  }
+
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=time],input[type=number]{
+    width:100%;
+    font:inherit;
+    font-size:17px;
+    font-variant-numeric:tabular-nums;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:#fff;
+    color:var(--ink);
+    text-align:center;
+  }
+  input:focus-visible{outline:2px solid var(--signal);outline-offset:1px;border-color:var(--signal)}
+
+  .row{display:flex;gap:10px}
+  .row>div{flex:1}
+
+  button{
+    font:inherit;font-size:13px;
+    padding:9px 14px;
+    border:1px solid var(--line);
+    background:#fff;color:var(--ink);
+    border-radius:9px;cursor:pointer;
+  }
+  button:hover{border-color:var(--signal);color:var(--signal)}
+  button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+  .btnrow{margin-top:10px;display:flex;gap:8px}
+
+  .result{
+    margin-top:18px;
+    background:var(--signal-soft);
+    border-radius:11px;
+    padding:16px;
+    text-align:center;
+  }
+  .result .cap{font-size:13px;color:var(--signal);margin-bottom:2px}
+  .big{
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    font-size:44px;font-weight:700;letter-spacing:1px;
+    color:var(--signal);line-height:1.2;
+  }
+  .sub{font-size:13px;color:var(--muted);margin-top:4px}
+
+  h2{font-size:15px;font-weight:700;margin:0 0 14px}
+  .out{
+    margin-top:14px;text-align:center;
+    font-size:20px;font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  .out small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Meine Arbeitszeit</h1>
+    <p>Kommzeit eintragen, Feierabend ablesen.</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="in">Kommzeit</label>
+        <input type="time" id="in">
+      </div>
+      <div>
+        <label for="dur">Arbeitszeit (Std:Min)</label>
+        <input type="time" id="dur" value="07:00">
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label for="pause">Unbezahlte Pause (Minuten)</label>
+      <input type="number" id="pause" value="0" min="0" max="240" step="5">
+    </div>
+
+    <div class="btnrow">
+      <button type="button" id="now">Jetzt gekommen</button>
+      <button type="button" id="reset">Zurücksetzen</button>
+    </div>
+
+    <div class="result">
+      <div class="cap">Feierabend</div>
+      <div class="big" id="leave">--:--</div>
+      <div class="sub" id="remain">Kommzeit eintragen</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Differenz zwischen zwei Zeiten</h2>
+    <div class="row">
+      <div>
+        <label for="a">Von</label>
+        <input type="time" id="a">
+      </div>
+      <div>
+        <label for="b">Bis</label>
+        <input type="time" id="b">
+      </div>
+    </div>
+    <div class="out" id="diff">--<small>Beide Zeiten eintragen</small></div>
+    <p class="hint">Liegt die Endzeit vor der Startzeit, wird eine Schicht über Mitternacht angenommen.</p>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toMin(v) {
+    if (!v) return null;
+    var p = v.split(':');
+    return (+p[0]) * 60 + (+p[1]);
+  }
+  function toHM(m) {
+    m = ((m % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mm = m % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function human(m) {
+    var h = Math.floor(m / 60), mm = m % 60;
+    if (h && mm) return h + ' Std. ' + mm + ' Min.';
+    if (h) return h + ' Std.';
+    return mm + ' Min.';
+  }
+
+  function calcLeave() {
+    var start = toMin($('in').value);
+    var dur = toMin($('dur').value);
+    var pause = parseInt($('pause').value, 10);
+    if (isNaN(pause) || pause < 0) pause = 0;
+
+    if (start === null || dur === null || dur === 0) {
+      $('leave').textContent = '--:--';
+      $('remain').textContent = 'Kommzeit eintragen';
+      return;
+    }
+
+    var end = start + dur + pause;
+    $('leave').textContent = toHM(end);
+
+    var netto = 'Nettoarbeitszeit ' + human(dur) + (pause ? ' + ' + pause + ' Min. Pause' : '');
+
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var left = end - nowMin;
+
+    if (left > 0 && left <= 1440) {
+      $('remain').textContent = 'Noch ' + human(left) + ' \u2014 ' + netto;
+    } else if (left <= 0 && left > -1440) {
+      $('remain').textContent = 'Feierabend vorbei \u2014 ' + human(-left) + ' länger geblieben';
+    } else {
+      $('remain').textContent = netto;
+    }
+  }
+
+  function calcDiff() {
+    var a = toMin($('a').value), b = toMin($('b').value);
+    if (a === null || b === null) {
+      $('diff').innerHTML = '--<small>Beide Zeiten eintragen</small>';
+      return;
+    }
+    var d = b - a;
+    var overnight = d < 0;
+    if (overnight) d += 1440;
+    var dec = (d / 60).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+    $('diff').innerHTML = human(d) +
+      '<small>' + dec + ' Stunden dezimal' +
+      (overnight ? ' \u2014 über Mitternacht' : '') + '</small>';
+  }
+
+  ['in', 'dur', 'pause'].forEach(function (id) {
+    $(id).addEventListener('input', calcLeave);
+  });
+  ['a', 'b'].forEach(function (id) {
+    $(id).addEventListener('input', calcDiff);
+  });
+
+  $('now').addEventListener('click', function () {
+    var n = new Date();
+    $('in').value = toHM(n.getHours() * 60 + n.getMinutes());
+    calcLeave();
+  });
+
+  $('reset').addEventListener('click', function () {
+    $('in').value = '';
+    $('pause').value = '0';
+    calcLeave();
+  });
+
+  setInterval(calcLeave, 30000);
+  calcLeave();
+  calcDiff();
+})();
+</script>
+</body>
+</html>
