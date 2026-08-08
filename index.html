@@ -15,7 +15,7 @@
     --signal-soft:#E3F0ED;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
   body{
     background:var(--paper);
     color:var(--ink);
@@ -37,6 +37,8 @@
     border-radius:14px;
     padding:clamp(14px,4vw,18px);
     margin-bottom:16px;
+    overflow:hidden;
+    max-width:100%;
   }
 
   label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
@@ -68,6 +70,8 @@
   .row>div{
     flex:1 1 160px;
     min-width:0;
+    max-width:100%;
+    overflow:hidden;
   }
 
   button{
@@ -113,6 +117,7 @@
   @media (max-width:480px){
     .row{flex-direction:column}
     .row>div{flex-basis:auto;width:100%}
+    input[type=time]{font-size:15px;padding:12px 6px}
   }
 </style>
 </head>
