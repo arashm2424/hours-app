@@ -41,7 +41,10 @@
 
   label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
   input[type=time],input[type=number]{
+    display:block;
     width:100%;
+    min-width:0;
+    max-width:100%;
     font:inherit;
     font-size:17px;
     font-variant-numeric:tabular-nums;
@@ -53,10 +56,19 @@
     text-align:center;
     min-height:44px;
   }
-  input:focus-visible{outline:2px solid var(--signal);outline-offset:1px;border-color:var(--signal)}
+  /* روی سافاری موبایل، ویجت بومی input[type=time] گاهی عرض واقعی محتوا
+     رو بیشتر از چیزی که فلکس‌باکس فکر می‌کنه می‌گیره و باعث هم‌پوشانی می‌شه.
+     min-width:0 روی خود ستون و روی اینپوت این مشکل رو برطرف می‌کنه. */
 
-  .row{display:flex;flex-wrap:wrap;gap:10px}
-  .row>div{flex:1 1 140px}
+  .row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .row>div{
+    flex:1 1 160px;
+    min-width:0;
+  }
 
   button{
     font:inherit;font-size:13px;
@@ -69,7 +81,7 @@
   button:hover{border-color:var(--signal);color:var(--signal)}
   button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
   .btnrow{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
-  .btnrow button{flex:1 1 140px}
+  .btnrow button{flex:1 1 140px;min-width:0}
 
   .result{
     margin-top:18px;
@@ -95,8 +107,12 @@
   .out small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
   .hint{font-size:12px;color:var(--muted);margin-top:10px}
 
-  @media (max-width:380px){
+  /* زیر این عرض، فیلدهای ساعت به‌جای کنار هم، همیشه زیر هم قرار می‌گیرن؛
+     چون ویجت بومی ساعت روی گوشی خودش به فضای کافی نیاز داره و کنار هم
+     چیدنش روی صفحه‌های کوچیک باعث تنگ شدن/هم‌پوشانی می‌شه. */
+  @media (max-width:480px){
     .row{flex-direction:column}
+    .row>div{flex-basis:auto;width:100%}
   }
 </style>
 </head>
