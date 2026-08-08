@@ -21,21 +21,21 @@
     color:var(--ink);
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
     line-height:1.6;
-    padding:24px 16px 48px;
+    padding:clamp(14px,4vw,24px) clamp(12px,4vw,16px) 48px;
     display:flex;
     justify-content:center;
   }
   .wrap{width:100%;max-width:520px}
 
   header{margin-bottom:18px}
-  h1{font-size:19px;font-weight:700;margin:0}
+  h1{font-size:clamp(18px,4.5vw,19px);font-weight:700;margin:0}
   header p{margin:4px 0 0;color:var(--muted);font-size:13px}
 
   .card{
     background:var(--card);
     border:1px solid var(--line);
     border-radius:14px;
-    padding:18px;
+    padding:clamp(14px,4vw,18px);
     margin-bottom:16px;
   }
 
@@ -45,28 +45,31 @@
     font:inherit;
     font-size:17px;
     font-variant-numeric:tabular-nums;
-    padding:10px 12px;
+    padding:12px;
     border:1px solid var(--line);
     border-radius:9px;
     background:#fff;
     color:var(--ink);
     text-align:center;
+    min-height:44px;
   }
   input:focus-visible{outline:2px solid var(--signal);outline-offset:1px;border-color:var(--signal)}
 
-  .row{display:flex;gap:10px}
-  .row>div{flex:1}
+  .row{display:flex;flex-wrap:wrap;gap:10px}
+  .row>div{flex:1 1 140px}
 
   button{
     font:inherit;font-size:13px;
-    padding:9px 14px;
+    padding:10px 14px;
+    min-height:40px;
     border:1px solid var(--line);
     background:#fff;color:var(--ink);
     border-radius:9px;cursor:pointer;
   }
   button:hover{border-color:var(--signal);color:var(--signal)}
   button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
-  .btnrow{margin-top:10px;display:flex;gap:8px}
+  .btnrow{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+  .btnrow button{flex:1 1 140px}
 
   .result{
     margin-top:18px;
@@ -78,7 +81,7 @@
   .result .cap{font-size:13px;color:var(--signal);margin-bottom:2px}
   .big{
     font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
-    font-size:44px;font-weight:700;letter-spacing:1px;
+    font-size:clamp(34px,11vw,44px);font-weight:700;letter-spacing:1px;
     color:var(--signal);line-height:1.2;
   }
   .sub{font-size:13px;color:var(--muted);margin-top:4px}
@@ -86,11 +89,15 @@
   h2{font-size:15px;font-weight:700;margin:0 0 14px}
   .out{
     margin-top:14px;text-align:center;
-    font-size:20px;font-weight:700;
+    font-size:clamp(18px,5vw,20px);font-weight:700;
     font-variant-numeric:tabular-nums;
   }
   .out small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
   .hint{font-size:12px;color:var(--muted);margin-top:10px}
+
+  @media (max-width:380px){
+    .row{flex-direction:column}
+  }
 </style>
 </head>
 <body>
